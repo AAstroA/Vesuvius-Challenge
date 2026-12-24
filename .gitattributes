@@ -1,0 +1,5 @@
+*.tif binary
+*.png binary
+*.csv text eol=lf
+results/inspect.html linguist-generated=true
+benchmarks/inputs.json linguist-generated=true

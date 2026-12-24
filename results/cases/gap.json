@@ -1,0 +1,37 @@
+{
+  "case": "gap",
+  "scroll": 1447,
+  "center_rc": [
+    164,
+    275
+  ],
+  "anchor_rcd": [
+    12,
+    24,
+    0
+  ],
+  "shape": [
+    49,
+    49
+  ],
+  "ray": [
+    -0.5844137252981535,
+    -0.7943322843129792,
+    -0.16582165052024636
+  ],
+  "decision": "review",
+  "export_rc": null,
+  "retained_fraction": 0.0,
+  "seconds": 0.2424,
+  "tracked": 0.5368596418159101,
+  "ambiguous": 0.001665972511453561,
+  "supported": 0.5243648479800084,
+  "max_edge_change": 13.196081242583631,
+  "large_correction": 0.7638483965014577,
+  "reversals": 0,
+  "wrong_normal": 0,
+  "area_ratio": 1.10004193140584,
+  "area_voxels2": 63618.28516376535,
+  "area_p99": 2.375224014777892,
+  "area_mm2": 4.749079540161018
+}

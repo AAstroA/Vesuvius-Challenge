@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PHerc. 139 · Inspect the CT</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:32px 4vw 48px;max-width:1280px;color:#e9f1f3;background:#101921;font:16px/1.45 system-ui,sans-serif}
+header,section,.controls,footer{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+small,footer,aside,p{color:#abc2cd}small{font-size:.76rem;letter-spacing:1.6px;font-weight:650}h1{font-size:clamp(23px,3vw,34px);line-height:1.15;margin:7px 0 0;letter-spacing:-.7px}p{font-size:15px;margin:12px 0 24px}select,button{color:#e9f1f3;background:#1f303e;border:1px solid #415361;padding:9px 13px;border-radius:6px;font:inherit;cursor:pointer}select:hover,button:hover{background:#324759}
+section{margin:14px 0 8px}label{cursor:pointer;display:inline-flex;align-items:center;gap:7px}input{accent-color:#36dcb9}
+label input[type=checkbox]{width:16px;height:16px}
+canvas{display:block;width:100%;margin:12px auto 16px;max-height:58vh;object-fit:contain;background:#0b1117}
+.controls{margin:10px 0 18px;font-size:15px}.controls label{flex:1;min-width:180px}.controls input{min-width:100px;flex:1}
+output{font-variant-numeric:tabular-nums;font-weight:650;color:#fff;min-width:84px}
+aside{margin:16px 0 28px;border-left:3px solid #27c8a9;padding:5px 16px;font-size:15px}a{color:#c6e7ff}footer{font-size:13px;border-top:1px solid #37454f;padding-top:16px}button{padding:5px 10px}
+</style></head>
+<body>
+<header><div><small>PHERC. 139 &nbsp; / &nbsp; W046 &nbsp; / &nbsp; 9.362 µm</small><h1>Inspect the sheet crossing</h1></div>
+<select id="site" aria-label="Region"><option value="0">Crossing near z = 4149</option><option value="1">Crossing near z = 7390</option></select></header>
+<p>Trace the bright papyrus layer from the left across the dark gap. Change the slice to see how each surface moves through the scroll.</p>
+<section><label style="color:#ff996f"><input id="before" type="checkbox" checked>Original</label><label style="color:#e6c6ff"><input type="checkbox" id="nearest">Nearest surface</label><label style="color:#2cf4c9"><input type="checkbox" id="after" checked>Repair</label><button id="reset">Reset view</button></section>
+<canvas id="frame" width="1248" height="732" aria-label="XY scan with original and repaired meshes intersecting the same physical slice"></canvas>
+<div class="controls"><button id="prev" aria-label="Previous slice">−</button><label><output id="depth"></output><input type="range" min="0" max="60" value="30" id="slice" aria-label="CT slice"></label><button id="next" aria-label="Next slice">+</button><label style="flex:0.65">Line opacity<input type="range" min="0" max="100" value="93" id="alpha"></label></div>
+<aside id="metric"></aside>
+<footer><span>CT and w046 mesh · <a href="https://scrollprize.org/data_browser/PHerc0139">Vesuvius Challenge</a> · 20250728140407 · CC BY-NC 4.0</span><span>Comparison · <a href="https://github.com/AndreasHad04/pherc139-unrolled">PHerc. 139 turn 42</a></span></footer>
+<script>
+const data=/*DATA*/;
+const el=id=>document.getElementById(id);
+const canvas=el('frame'), ctx=canvas.getContext('2d'), pix=document.createElement('canvas'), pc=pix.getContext('2d');
+const methods=['before','nearest','after'], colors=['#ff996f','#e6c6ff','#2cf4c9'];
+function draw(){
+ const t=data[+el('site').value],n=+el('slice').value;
+ if(!t.img || !t.img.naturalWidth)return;
+ el('depth').textContent='z = '+(t.z+n-30);
+ pix.width=t.w;pix.height=t.h;
+ pc.drawImage(t.img,0,n*t.h,t.w,t.h,0,0,t.w,t.h);
+ const frame=pc.getImageData(0,0,t.w,t.h);
+ for(let i=0;i<frame.data.length;i+=4){const g=(frame.data[i]-25)*255/145;frame.data[i]=frame.data[i+1]=frame.data[i+2]=g}
+ pc.putImageData(frame,0,0);
+ ctx.drawImage(pix,0,0,canvas.width,canvas.height);
+ ctx.save();ctx.scale(6,6);ctx.lineCap='round';ctx.globalAlpha=+el('alpha').value/100;
+ methods.forEach((key,i)=>{
+ if(!el(key).checked)return;
+ ctx.beginPath();for(const [a,b] of t.lines[n][i]){ctx.moveTo(...a);ctx.lineTo(...b)}
+ ctx.lineWidth=.98;ctx.strokeStyle='#0a1119';ctx.stroke();ctx.lineWidth=.6;ctx.strokeStyle=colors[i];ctx.stroke()
+ });
+ ctx.restore();ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(22,643,198,70);
+ ctx.fillStyle='white';ctx.font='24px system-ui';ctx.fillText('250 µm',40,675);ctx.fillRect(40,690,6*250/9.362,5);
+ el('metric').textContent='Mean absolute error across this patch in voxels. Original '+t.error[0].toFixed(2)+' · Nearest surface '+t.error[1].toFixed(2)+' · Repair '+t.error[2].toFixed(2)+'. The reference is a separate reconstruction of the same scan. It can contain errors.';
+}
+function reset(){el('slice').value=30;el('alpha').value=93;methods.forEach((m,i)=>el(m).checked=i!==1);draw()}
+for(const t of data){t.img=new Image();t.img.onload=draw;t.img.src='data:image/png;base64,'+t.raw}
+for(const id of [...methods,'alpha','slice'])el(id).oninput=draw;
+el('site').onchange=reset;el('reset').onclick=reset;
+el('prev').onclick=()=>{el('slice').stepDown();draw()};el('next').onclick=()=>{el('slice').stepUp();draw()};
+</script></body></html>

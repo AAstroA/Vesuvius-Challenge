@@ -1,0 +1,9 @@
+/data
+/runs/
+/.venv/
+__pycache__/
+*.pyc
+.mpl/
+*.npz
+.DS_Store
+/my-crossing/
